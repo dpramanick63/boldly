@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>BOLDLY | AI-Powered Dining</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS VARIABLES & RESET --- */
+        :root {
+            --primary-gold: #D4AF37;
+            --dark-bg: #0f0f0f;
+            --glass-bg: rgba(30, 30, 30, 0.6);
+            --glass-border: rgba(212, 175, 55, 0.2);
+            --text-light: #f4f4f4;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            overflow-x: hidden; /* Prevent horizontal scroll on mobile */
+        }
+
+        h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+
+        /* --- UTILITIES --- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .section-padding { padding: 80px 0; }
+        .text-center { text-align: center; }
+        .gold-text { color: var(--primary-gold); }
+        
+        .btn {
+            padding: 12px 30px;
+            border: 1px solid var(--primary-gold);
+            background: transparent;
+            color: var(--primary-gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 600;
+            border-radius: 2px;
+            font-size: 14px;
+        }
+        .btn:hover { background: var(--primary-gold); color: #000; }
+        .btn-filled { background: var(--primary-gold); color: #000; }
+        .btn-filled:hover { background: transparent; color: var(--primary-gold); }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            position: fixed; top: 0; width: 100%; padding: 20px 0; z-index: 1000; transition: 0.4s;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.95), transparent);
+        }
+        .navbar.scrolled { background: rgba(15, 15, 15, 0.98); padding: 15px 0; border-bottom: 1px solid #333; }
+        
+        .nav-content { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 28px; font-weight: 700; color: var(--text-light); letter-spacing: 2px; text-decoration: none; z-index: 1002; }
+        .logo span { color: var(--primary-gold); }
+        
+        /* Desktop Nav Links */
+        .nav-links { list-style: none; display: flex; gap: 30px; align-items: center; }
+        .nav-links a { color: var(--text-light); text-decoration: none; font-size: 14px; text-transform: uppercase; transition: 0.3s; }
+        .nav-links a:hover { color: var(--primary-gold); }
+
+        /* Icons Group (Cart + Hamburger) */
+        .nav-icons { display: flex; align-items: center; gap: 20px; z-index: 1002; }
+
+        /* CART ICON */
+        .cart-icon-container { position: relative; cursor: pointer; }
+        .cart-icon-container i { font-size: 22px; color: var(--primary-gold); }
+        .cart-badge {
+            position: absolute; top: -8px; right: -10px;
+            background: #ff416c; color: white; font-size: 11px;
+            width: 18px; height: 18px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; font-weight: bold;
+        }
+
+        /* Hamburger Menu Icon */
+        .hamburger { display: none; cursor: pointer; font-size: 24px; color: var(--primary-gold); }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 100vh;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+            background-attachment: fixed; background-size: cover; background-position: center;
+            display: flex; align-items: center; justify-content: center; text-align: center;
+            padding: 0 20px;
+        }
+        .hero-content h1 { font-size: 4rem; margin-bottom: 20px; line-height: 1.1; animation: fadeInUp 1s ease; }
+        .hero-content p { font-size: 1.3rem; margin-bottom: 30px; color: #ccc; letter-spacing: 1px; }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- MENU SECTION --- */
+        .menu-controls { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+        .menu-tab { background: transparent; border: 1px solid #444; color: #ccc; padding: 10px 25px; border-radius: 30px; cursor: pointer; transition: 0.3s; font-family: 'Montserrat'; font-size: 14px; }
+        .menu-tab.active, .menu-tab:hover { background: var(--primary-gold); color: #000; border-color: var(--primary-gold); font-weight: bold; }
+
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+        .menu-card {
+            background: var(--glass-bg); backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border); border-radius: 12px; overflow: hidden;
+            transition: transform 0.3s; display: flex; flex-direction: column;
+        }
+        .menu-img { width: 100%; height: 200px; object-fit: cover; }
+        .menu-info { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+        
+        .dish-header { display: flex; justify-content: space-between; margin-bottom: 5px; font-family: 'Playfair Display'; font-size: 1.2rem; font-weight: bold; }
+        .dish-desc { font-size: 0.9rem; color: #aaa; margin-bottom: 15px; flex: 1; }
+        .dish-footer { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px; display: flex; justify-content: space-between; align-items: center; }
+        
+        .qty-control { display: flex; align-items: center; background: rgba(0,0,0,0.5); border-radius: 5px; padding: 5px; }
+        .qty-btn { background: none; border: none; color: white; width: 30px; cursor: pointer; font-size: 16px; }
+        .qty-display { width: 25px; text-align: center; font-size: 16px; font-weight: bold; color: var(--primary-gold); }
+        
+        .veg-badge { color: #4caf50; border: 1px solid #4caf50; font-size: 10px; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+        .nonveg-badge { color: #f44336; border: 1px solid #f44336; font-size: 10px; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+
+        /* --- RESERVATION SECTION --- */
+        .reservation-form {
+            max-width: 600px; margin: 0 auto; background: var(--glass-bg); backdrop-filter: blur(10px);
+            padding: 40px; border-radius: 15px; border: 1px solid var(--glass-border);
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-row { display: flex; gap: 20px; } /* Side-by-side inputs */
+        .form-control { width: 100%; padding: 15px; background: rgba(0, 0, 0, 0.5); border: 1px solid #444; color: #fff; border-radius: 5px; font-size: 16px; }
+        
+        /* --- CART MODAL --- */
+        .cart-modal {
+            position: fixed; top: 0; right: -100%; width: 400px; height: 100vh; /* Default width */
+            background: #111; border-left: 1px solid #333; z-index: 2000;
+            transition: right 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+            display: flex; flex-direction: column; box-shadow: -10px 0 30px rgba(0,0,0,0.8);
+        }
+        .cart-modal.open { right: 0; }
+        .cart-header { padding: 20px; background: var(--primary-gold); color: #000; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        .cart-items { flex: 1; padding: 20px; overflow-y: auto; }
+        .cart-footer { padding: 20px; background: #1a1a1a; border-top: 1px solid #333; }
+        
+        .cart-item { display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+        .cart-item h4 { color: var(--primary-gold); font-size: 1rem; margin-bottom: 5px; }
+        .remove-btn { color: #ff416c; cursor: pointer; font-size: 18px; margin-left: 15px; }
+
+        /* --- CHATBOT --- */
+        .chatbot-btn {
+            position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px;
+            background: var(--primary-gold); border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 28px; color: #000; cursor: pointer;
+            box-shadow: 0 5px 25px rgba(212, 175, 55, 0.6); z-index: 2000; transition: transform 0.3s;
+        }
+        
+        .chat-window {
+            position: fixed; bottom: 110px; right: 30px; width: 360px; height: 550px;
+            background: #1a1a1a; color: #eee; border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8); z-index: 2000; display: none;
+            flex-direction: column; overflow: hidden; border: 1px solid var(--primary-gold);
+        }
+        .chat-header { background: var(--primary-gold); padding: 15px; color: #000; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        .chat-body { flex: 1; padding: 15px; overflow-y: auto; background: #121212; display: flex; flex-direction: column; gap: 10px; }
+        .chat-footer { padding: 10px; border-top: 1px solid #333; display: flex; background: #1a1a1a; }
+        .chat-footer input { flex: 1; padding: 12px; border: 1px solid #444; background: #222; color: white; border-radius: 20px; outline: none; }
+        .chat-footer button { margin-left: 8px; background: var(--primary-gold); border: none; padding: 0 15px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+        
+        .msg { padding: 10px 14px; border-radius: 12px; max-width: 85%; font-size: 13px; line-height: 1.5; }
+        .bot-msg { background: #333; color: #eee; align-self: flex-start; border-bottom-left-radius: 2px; border-left: 2px solid var(--primary-gold); }
+        .user-msg { background: var(--primary-gold); color: #000; align-self: flex-end; border-bottom-right-radius: 2px; }
+        
+        .draft-order-box {
+            background: rgba(0,0,0,0.3); border: 1px dashed #555; padding: 10px; margin-top: 5px; border-radius: 5px;
+        }
+        .draft-item { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 2px; color: #aaa; }
+        .draft-total { border-top: 1px solid #444; margin-top: 5px; padding-top: 5px; font-weight: bold; color: var(--primary-gold); text-align: right; }
+
+        /* =========================================
+           MOBILE RESPONSIVENESS (Professional View)
+           ========================================= */
+        @media (max-width: 768px) {
+            /* Navbar */
+            .hamburger { display: block; }
+            .nav-links {
+                position: fixed;
+                top: 0; right: -100%; /* Hidden by default */
+                width: 75%; /* Slide out drawer */
+                height: 100vh;
+                background: #000; /* Solid black for contrast */
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                transition: 0.4s ease-in-out;
+                box-shadow: -10px 0 20px rgba(0,0,0,0.5);
+                z-index: 1001; /* Behind icons, above content */
+            }
+            .nav-links.active { right: 0; }
+            .nav-links li { margin: 20px 0; }
+            .nav-links a { font-size: 18px; font-weight: bold; }
+
+            /* Hero */
+            .hero-content h1 { font-size: 2.5rem; }
+            .hero-content p { font-size: 1rem; }
+            .hero { background-attachment: scroll; /* Parallax breaks on some mobile browsers */ }
+
+            /* Menu Grid */
+            .menu-grid { grid-template-columns: 1fr; /* Single column */ }
+            
+            /* Reservation Form */
+            .form-row { flex-direction: column; gap: 0; }
+            .form-group { margin-bottom: 15px; }
+
+            /* Cart Modal */
+            .cart-modal { width: 100%; right: -100%; } /* Full width on mobile */
+            
+            /* Chatbot */
+            .chat-window { 
+                width: 90%; 
+                right: 5%; 
+                bottom: 100px; 
+                height: 60vh; 
+            }
+            .chatbot-btn { width: 55px; height: 55px; font-size: 24px; bottom: 20px; right: 20px; }
+
+            /* Sections */
+            .section-padding { padding: 50px 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar" id="navbar">
+        <div class="container nav-content">
+            <a href="#" class="logo">BOLDLY<span>.</span></a>
+            
+            <div class="nav-icons">
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="#menu" onclick="toggleMobileMenu()">Menu</a></li>
+                    <li><a href="#reservation" onclick="toggleMobileMenu()">Reserve</a></li>
+                    <li><a href="#contact" onclick="toggleMobileMenu()">Contact</a></li>
+                </ul>
+
+                <div class="cart-icon-container" onclick="toggleCart()">
+                    <i class="fas fa-utensils"></i>
+                    <div class="cart-badge" id="cart-count">0</div>
+                </div>
+
+                <div class="hamburger" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="cart-modal" id="cart-modal">
+        <div class="cart-header">
+            <span><i class="fas fa-receipt"></i> Your Order</span>
+            <span style="cursor: pointer;" onclick="toggleCart()">×</span>
+        </div>
+        <div class="cart-items" id="cart-items"></div>
+        <div class="cart-footer">
+            <div style="display: flex; justify-content: space-between; color: white; margin-bottom: 15px; font-size: 1.1rem;">
+                <span>Total Bill:</span>
+                <span id="cart-total" class="gold-text">₹0</span>
+            </div>
+            <button class="btn btn-filled" style="width: 100%;" onclick="checkout()">Confirm Order</button>
+        </div>
+    </div>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>TASTE THE EXTRAORDINARY</h1>
+            <p>AI-Curated Dining Experience.</p>
+            <a href="#menu" class="btn btn-filled">Browse Menu</a>
+        </div>
+    </section>
+
+    <section id="menu" class="section-padding">
+        <div class="container">
+            <h2 class="text-center gold-text" style="margin-bottom: 15px;">The Collection</h2>
+            <div class="menu-controls">
+                <button class="menu-tab active" onclick="filterMenu('all')">All</button>
+                <button class="menu-tab" onclick="filterMenu('starters')">Starters</button>
+                <button class="menu-tab" onclick="filterMenu('indian')">Indian</button>
+                <button class="menu-tab" onclick="filterMenu('continental')">Continental</button>
+                <button class="menu-tab" onclick="filterMenu('asian')">Asian</button>
+                <button class="menu-tab" onclick="filterMenu('breads')">Breads</button>
+            </div>
+            <div class="menu-grid" id="menu-grid"></div>
+        </div>
+    </section>
+
+    <section id="reservation" class="section-padding" style="background: url('https://images.unsplash.com/photo-1550966871-3ed3c47e2ce2?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80') center/cover fixed;">
+        <div class="container">
+            <h2 class="text-center gold-text" style="margin-bottom: 30px;">Reserve a Table</h2>
+            <form class="reservation-form">
+                <div class="form-group">
+                    <input type="text" class="form-control" placeholder="Your Name" required>
+                </div>
+                <div class="form-group form-row">
+                    <input type="tel" class="form-control" placeholder="Phone Number" required>
+                    <input type="number" class="form-control" placeholder="Guests" required>
+                </div>
+                <div class="form-group form-row">
+                    <input type="date" class="form-control" required>
+                    <input type="time" class="form-control" required>
+                </div>
+                <button class="btn btn-filled" style="width: 100%;">Book Now</button>
+            </form>
+        </div>
+    </section>
+
+    <footer id="contact" style="background: #000; padding: 50px 0; border-top: 1px solid #333;">
+        <div class="container text-center">
+            <h3 class="gold-text">BOLDLY.</h3>
+            <p style="color: #666; margin: 10px 0 20px;">Where flavor meets technology.</p>
+            <p style="color: #888;">123 Luxury Lane, Food City, India</p>
+            <p style="color: #888;">+91 900 800 7000</p>
+        </div>
+    </footer>
+
+    <div class="chatbot-btn" onclick="toggleChat()">
+        <i class="fas fa-robot"></i>
+    </div>
+    <div class="chat-window" id="chat-window">
+        <div class="chat-header">
+            <span><i class="fas fa-brain"></i> AI Waiter</span>
+            <span style="cursor: pointer;" onclick="toggleChat()">×</span>
+        </div>
+        <div class="chat-body" id="chat-body">
+            <div class="msg bot-msg">
+                Good evening! I can build a custom menu for you.<br>
+                Try saying: <b>"Menu for 4 people under ₹2500"</b> or <b>"Remove 2 Butter Naan"</b>
+            </div>
+        </div>
+        <div class="chat-footer">
+            <input type="text" id="chat-input" placeholder="Type instructions..." onkeypress="handleKey(event)">
+            <button onclick="processUserMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script>
+        /* --- MOBILE NAV TOGGLE --- */
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('nav-links');
+            navLinks.classList.toggle('active');
+        }
+
+        /* --- MENU DATABASE --- */
+        const menuDB = [
+            { id: 101, name: "Paneer Tikka", cat: "starters", price: 350, type: "veg", desc: "Classic grilled cottage cheese.", img: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=500" },
+            { id: 102, name: "Corn Kebab", cat: "starters", price: 295, type: "veg", desc: "Crispy corn patties with spices.", img: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=500" },
+            { id: 103, name: "Chicken Tikka", cat: "starters", price: 450, type: "non-veg", desc: "Spicy grilled chicken chunks.", img: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=500" },
+            { id: 104, name: "Mutton Kebab", cat: "starters", price: 550, type: "non-veg", desc: "Minced lamb grilled skewers.", img: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=500" },
+            { id: 201, name: "Butter Chicken", cat: "indian", price: 550, type: "non-veg", desc: "Rich tomato butter gravy.", img: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?auto=format&fit=crop&w=500" },
+            { id: 202, name: "Dal Makhani", cat: "indian", price: 350, type: "veg", desc: "Creamy black lentils.", img: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=500" },
+            { id: 203, name: "Chicken Curry", cat: "indian", price: 480, type: "non-veg", desc: "Home style spicy curry.", img: "https://images.unsplash.com/photo-1585937421612-70a008356f36?auto=format&fit=crop&w=500" },
+            { id: 204, name: "Paneer Butter Masala", cat: "indian", price: 420, type: "veg", desc: "Cottage cheese in red gravy.", img: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=500" },
+            { id: 601, name: "Butter Naan", cat: "breads", price: 60, type: "veg", desc: "Soft tandoori bread.", img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?auto=format&fit=crop&w=500" },
+            { id: 602, name: "Tandoori Roti", cat: "breads", price: 40, type: "veg", desc: "Whole wheat bread.", img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?auto=format&fit=crop&w=500" },
+            { id: 301, name: "Pasta Alfredo", cat: "continental", price: 450, type: "veg", desc: "White sauce pasta.", img: "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=500" },
+            { id: 302, name: "Grilled Chicken", cat: "continental", price: 550, type: "non-veg", desc: "Served with veggies.", img: "https://images.unsplash.com/photo-1432139555190-58524bf16ad6?auto=format&fit=crop&w=500" },
+            { id: 401, name: "Hakka Noodles", cat: "asian", price: 300, type: "veg", desc: "Stir fried noodles.", img: "https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=500" },
+        ];
+
+        /* --- STATE --- */
+        let cart = [];
+        let draftOrder = [];
+        let itemQuantities = {}; 
+
+        /* --- UI FUNCTIONS --- */
+        function renderMenu(filter = 'all') {
+            const grid = document.getElementById('menu-grid');
+            grid.innerHTML = '';
+            const items = filter === 'all' ? menuDB : menuDB.filter(i => i.cat === filter);
+
+            items.forEach(item => {
+                if (!itemQuantities[item.id]) itemQuantities[item.id] = 1;
+                const card = document.createElement('div');
+                card.className = 'menu-card';
+                card.innerHTML = `
+                    <img src="${item.img}" class="menu-img" alt="${item.name}">
+                    <div class="menu-info">
+                        <div class="dish-header">
+                            <span>${item.name}</span>
+                            <span class="gold-text">₹${item.price}</span>
+                        </div>
+                        <div style="margin-bottom: 8px;">
+                            <span class="${item.type === 'veg' ? 'veg-badge' : 'nonveg-badge'}">${item.type}</span>
+                        </div>
+                        <p class="dish-desc">${item.desc}</p>
+                        <div class="dish-footer">
+                            <div class="qty-control">
+                                <button class="qty-btn" onclick="adjustCardQty(${item.id}, -1)">-</button>
+                                <span class="qty-display" id="qty-${item.id}">${itemQuantities[item.id]}</span>
+                                <button class="qty-btn" onclick="adjustCardQty(${item.id}, 1)">+</button>
+                            </div>
+                            <button class="btn" style="padding: 5px 15px; font-size:12px;" onclick="addToCartDirect(${item.id})">Add</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterMenu(cat) {
+            document.querySelectorAll('.menu-tab').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            renderMenu(cat);
+        }
+
+        function adjustCardQty(id, change) {
+            if(itemQuantities[id] + change < 1) return;
+            itemQuantities[id] += change;
+            document.getElementById(`qty-${id}`).innerText = itemQuantities[id];
+        }
+
+        function addToCartDirect(id) {
+            const item = menuDB.find(i => i.id === id);
+            const qty = itemQuantities[id];
+            const existing = cart.find(i => i.id === id);
+            if(existing) existing.qty += qty;
+            else cart.push({ ...item, qty: qty });
+            
+            itemQuantities[id] = 1;
+            document.getElementById(`qty-${id}`).innerText = 1;
+            updateCartUI();
+            toggleCart();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items');
+            container.innerHTML = '';
+            let total = 0;
+            const source = draftOrder.length > 0 ? draftOrder : cart;
+
+            source.forEach(item => {
+                total += item.price * item.qty;
+                container.innerHTML += `
+                    <div class="cart-item">
+                        <div><h4>${item.name}</h4><p>${item.qty} x ₹${item.price}</p></div>
+                        <div style="display:flex; align-items:center;">
+                            <span style="color:#fff; font-weight:bold;">₹${item.price * item.qty}</span>
+                            <i class="fas fa-trash remove-btn" onclick="removeFromCart(${item.id})"></i>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('cart-total').innerText = '₹' + total;
+            document.getElementById('cart-count').innerText = cart.reduce((acc, i) => acc + i.qty, 0);
+            if(source.length === 0) container.innerHTML = '<p style="color:#666; text-align:center;">Empty</p>';
+        }
+
+        function removeFromCart(id) {
+            if(draftOrder.length > 0) {
+                draftOrder = draftOrder.filter(i => i.id !== id);
+            } else {
+                cart = cart.filter(i => i.id !== id);
+            }
+            updateCartUI();
+        }
+
+        function toggleCart() { document.getElementById('cart-modal').classList.toggle('open'); }
+        function checkout() {
+            if(draftOrder.length > 0) {
+                draftOrder.forEach(dItem => {
+                    const existing = cart.find(c => c.id === dItem.id);
+                    if(existing) existing.qty += dItem.qty;
+                    else cart.push(dItem);
+                });
+                draftOrder = [];
+                alert("Menu Confirmed & Added to Cart!");
+            } else {
+                if(cart.length === 0) return alert("Cart is empty");
+                alert("Order Confirmed! Total: " + document.getElementById('cart-total').innerText);
+                cart = [];
+            }
+            updateCartUI();
+        }
+
+        /* --- FIXED CHATBOT LOGIC --- */
+        function toggleChat() { document.getElementById('chat-window').style.display = document.getElementById('chat-window').style.display === 'flex' ? 'none' : 'flex'; }
+        function handleKey(e) { if(e.key === 'Enter') processUserMessage(); }
+        
+        function appendMsg(text, sender) {
+            const div = document.createElement('div');
+            div.className = `msg ${sender}-msg`;
+            div.innerHTML = text;
+            const body = document.getElementById('chat-body');
+            body.appendChild(div);
+            body.scrollTop = body.scrollHeight;
+        }
+
+        function processUserMessage() {
+            const input = document.getElementById('chat-input');
+            const txt = input.value.trim().toLowerCase();
+            if(!txt) return;
+
+            appendMsg(input.value, 'user');
+            input.value = '';
+
+            setTimeout(() => {
+                const hasItemName = menuDB.some(i => txt.includes(i.name.toLowerCase()));
+                
+                if (hasItemName || txt.includes('remove') || txt.includes('add')) {
+                    processUpdates(txt);
+                } 
+                else if (txt.includes('menu') || txt.includes('people') || txt.includes('order for')) {
+                    generateMenu(txt);
+                } 
+                else if (txt.includes('confirm') || txt.includes('yes') || txt.includes('checkout')) {
+                     checkout();
+                     appendMsg("Confirmed! Proceeding to checkout.", 'bot');
+                }
+                else {
+                     appendMsg("I can create or modify a menu. Try: 'Menu for 4 people' or 'Remove 2 Butter Naan'.", 'bot');
+                }
+            }, 500);
+        }
+
+        function processUpdates(input) {
+            const wordToNum = { 'one':1, 'two':2, 'three':3, 'four':4, 'five':5, 'six':6, 'seven':7, 'eight':8, 'nine':9, 'ten':10 };
+            Object.keys(wordToNum).forEach(k => {
+                const reg = new RegExp(`\\b${k}\\b`, 'g');
+                input = input.replace(reg, wordToNum[k]);
+            });
+
+            const sortedDB = [...menuDB].sort((a,b) => b.name.length - a.name.length);
+            let updates = [];
+
+            sortedDB.forEach(item => {
+                const name = item.name.toLowerCase();
+                if (input.includes(name)) {
+                    const qtyRegex = new RegExp(`(\\d+)\\s*${name}|${name}\\s*(\\d+)`);
+                    const match = input.match(qtyRegex);
+                    const qty = match ? parseInt(match[1] || match[2]) : 1;
+
+                    let action = 'add';
+                    if (input.includes('remove') || input.includes('delete') || input.includes('cancel')) {
+                        if(!input.includes('add')) action = 'remove';
+                    }
+
+                    let targetArr = draftOrder.length > 0 ? draftOrder : cart;
+                    
+                    if (action === 'remove') {
+                        let existing = targetArr.find(x => x.id === item.id);
+                        if (existing) {
+                            existing.qty -= qty;
+                            if (existing.qty <= 0) {
+                                if(draftOrder.length > 0) draftOrder = draftOrder.filter(x => x.id !== item.id);
+                                else cart = cart.filter(x => x.id !== item.id);
+                                updates.push(`Removed ${item.name}`);
+                            } else {
+                                updates.push(`Reduced ${item.name} to ${existing.qty}`);
+                            }
+                        } else {
+                            updates.push(`${item.name} wasn't in your order.`);
+                        }
+                    } else {
+                        let existing = targetArr.find(x => x.id === item.id);
+                        if(existing) existing.qty += qty;
+                        else targetArr.push({...item, qty: qty});
+                        updates.push(`Added ${qty} ${item.name}`);
+                    }
+                    input = input.replace(name, ""); 
+                }
+            });
+
+            if (updates.length > 0) {
+                showDraftOrder();
+                appendMsg(`Updated: ${updates.join(', ')}`, 'bot');
+            } else {
+                appendMsg("I couldn't find that item. Please use exact dish names from the menu.", 'bot');
+            }
+        }
+
+        function generateMenu(input) {
+            const peopleMatch = input.match(/(\d+)\s*people/);
+            const people = peopleMatch ? parseInt(peopleMatch[1]) : 2;
+            const isVeg = input.includes('veg') && !input.includes('non');
+            
+            draftOrder = [];
+            const starters = menuDB.filter(i => isVeg ? i.type === 'veg' : true && i.cat === 'starters');
+            const mains = menuDB.filter(i => isVeg ? i.type === 'veg' : true && i.cat === 'indian');
+            const breads = menuDB.filter(i => i.cat === 'breads');
+
+            const rand = arr => arr[Math.floor(Math.random() * arr.length)];
+            
+            draftOrder.push({ ...rand(starters), qty: Math.ceil(people/2) });
+            draftOrder.push({ ...rand(mains), qty: Math.ceil(people/2) });
+            draftOrder.push({ ...rand(breads), qty: people * 2 });
+
+            showDraftOrder();
+            appendMsg(`Here is a menu for ${people} people. Total: ₹${draftOrder.reduce((a,b)=>a+(b.price*b.qty),0)}. You can say 'Confirm' or 'Remove [Item]'.`, 'bot');
+        }
+
+        function showDraftOrder() {
+            let html = `<div class="draft-order-box">`;
+            let total = 0;
+            const source = draftOrder.length > 0 ? draftOrder : cart;
+            source.forEach(i => {
+                total += i.price * i.qty;
+                html += `<div class="draft-item"><span>${i.name} (x${i.qty})</span><span>₹${i.price*i.qty}</span></div>`;
+            });
+            html += `<div class="draft-total">Total: ₹${total}</div></div>`;
+            appendMsg(html, 'bot');
+            updateCartUI();
+        }
+
+        // Init
+        renderMenu();
+        window.addEventListener('scroll', () => {
+            if(window.scrollY > 50) document.getElementById('navbar').classList.add('scrolled');
+            else document.getElementById('navbar').classList.remove('scrolled');
+        });
+    </script>
+</body>
+</html>
